@@ -1,0 +1,1078 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<meta name="build" content="a46399bb160c">
+<title>Checkout Cam · Pocket Mart</title>
+<meta name="description" content="Checkout Cam: teach a webcam your snacks, ring them up on a receipt, and catch the cheats. Starter School's Snack Checkout Challenge.">
+<style>
+html,body{margin:0;background:#efe9dd}
+/* Checkout Cam · Pocket Mart. Every class starts with cc- (the video template styles many plain class names). */
+.cc-app{--ff:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,Menlo,Consolas,"Courier New",monospace;--ink:#1c2420;--green:#12392f;--yellow:#ffd23f;--paper:#fffdf6;--bg:#efe9dd;--line:#d9d0bf;--red:#d93025;
+  font-family:var(--ff);color:var(--ink);background:var(--bg);min-height:100vh;container-type:inline-size;container-name:cc;box-sizing:border-box}
+.cc-app *,.cc-app *::before,.cc-app *::after{box-sizing:border-box}
+.cc-top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:12px 24px;background:var(--green);color:#fff}
+.cc-brand{display:flex;align-items:baseline;gap:12px}
+.cc-sign{font:900 26px/1 var(--ff);letter-spacing:.04em;color:var(--yellow)}
+.cc-sub{font:600 17px/1 var(--ff);color:#dfeee6}
+.cc-who{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.cc-lab{font:600 14px/1.3 var(--ff);display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}
+.cc-top .cc-lab{color:#dfeee6}
+.cc-in{font:500 15px/1.2 var(--ff);padding:7px 9px;border:1.5px solid var(--line);border-radius:7px;background:#fff;color:var(--ink);min-width:0}
+.cc-top .cc-in{width:130px;border-color:#2f5a4c}
+.cc-in:focus{outline:2px solid #1f7ae0;outline-offset:1px}
+.cc-btn{font:700 15px/1 var(--ff);padding:10px 14px;border-radius:9px;border:0;background:var(--green);color:#fff;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:none}
+.cc-btn:hover,.cc-btn.cc-hover{filter:brightness(1.15)}
+.cc-btn.cc-press{transform:translateY(1px);filter:brightness(.9)}
+.cc-btn[disabled]{opacity:.45;cursor:not-allowed;filter:none}
+.cc-ghost{background:#fff;color:var(--green);border:1.5px solid var(--green)}
+.cc-top .cc-ghost{background:transparent;color:#fff;border-color:#7fa597}
+.cc-big{font-size:17px;padding:13px 18px}
+.cc-link{font:600 13px/1 var(--ff);background:none;border:0;color:#5b6660;text-decoration:underline;cursor:pointer;padding:4px 0}
+.cc-link.cc-hover{color:var(--ink)}
+.cc-main{display:grid;grid-template-columns:1fr;gap:16px;padding:16px 24px;max-width:1500px;margin:0 auto}
+@container cc (min-width: 1000px){.cc-main{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,.9fr);align-items:start}
+  .cc-main>[data-region="cam"],.cc-main>[data-region="receipt"]{position:sticky;top:10px}
+  .cc-view{width:min(100%,calc(100vh - 380px));min-width:240px;margin:0 auto}
+  .cc-video .cc-view{width:100%}}
+.cc-panel{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:14px;min-width:0}
+.cc-h{display:flex;align-items:center;gap:10px;font:800 19px/1.2 var(--ff);margin:0 0 10px;flex-wrap:wrap}
+.cc-h-say{font:500 14px/1.3 var(--ff);color:#5b6660}
+.cc-step{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--yellow);color:var(--ink);font:900 15px/1 var(--ff)}
+.cc-sel{font:500 13px var(--ff);margin-left:auto;max-width:200px;padding:4px}
+.cc-view{position:relative;width:100%;aspect-ratio:1/1;background:#0d1512;border-radius:12px;overflow:hidden;border:4px solid transparent}
+.cc-view .cc-slot,.cc-view .cc-frame{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cc-live-video{transform:scaleX(-1)}
+.cc-frame-blank{background:#24302b}
+.cc-view.cc-beeping{border-color:#2fd17a}
+.cc-view.cc-alarm{border-color:var(--red);animation:cc-blink .4s steps(2) infinite}
+@keyframes cc-blink{50%{border-color:#ffb3ad}}
+.cc-video .cc-view.cc-alarm{animation:none}
+.cc-cam-off{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;color:#e9f1ec;background:#0d1512}
+.cc-cam-off p{margin:0;font:500 16px/1.4 var(--ff);max-width:360px}
+.cc-hint{color:var(--yellow)!important;font-weight:700!important}
+.cc-capt{position:absolute;left:10px;top:10px;background:rgba(0,0,0,.7);color:#fff;font:600 14px var(--ff);padding:6px 10px;border-radius:8px}
+.cc-alarm-tag{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:var(--red);color:#fff;font:900 22px/1 var(--ff);letter-spacing:.06em;padding:10px 18px;border-radius:8px}
+.cc-rec{position:absolute;right:10px;top:10px;background:rgba(0,0,0,.75);color:#fff;font:700 15px var(--ff);padding:7px 11px;border-radius:8px;display:flex;align-items:center;gap:8px}
+.cc-rec i{width:11px;height:11px;border-radius:50%;background:#ff4d4d;display:inline-block}
+.cc-tip{font:600 13px/1.35 var(--ff);color:#5b6660;margin:8px 2px}
+.cc-live{min-height:150px}
+.cc-ready{font:700 13px/1.2 var(--ff);color:#5b6660;background:#eceae4;border-radius:8px;padding:6px 10px;margin-bottom:8px}
+.cc-ready-on{color:#11683a;background:#dcf5e6}
+.cc-back{color:#fff!important}
+.cc-see{border-left:8px solid var(--cc-c,#999);background:#f6f3ec;border-radius:10px;padding:10px 12px}
+.cc-see-wait{border-left-color:#bbb;font:500 15px/1.4 var(--ff)}
+.cc-see-row{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.cc-see-k{font:700 12px var(--ff);text-transform:uppercase;letter-spacing:.08em;color:#5b6660}
+.cc-see-name{font:900 24px/1.1 var(--ff)}
+.cc-see-sure{margin-left:auto;font:800 20px var(--ff)}
+.cc-bar{position:relative;height:12px;background:#ddd6c8;border-radius:6px;margin-top:8px;overflow:visible}
+.cc-bar i{position:absolute;left:0;top:0;bottom:0;background:var(--cc-c,#999);border-radius:6px}
+.cc-cut{position:absolute;top:-5px;bottom:-5px;width:3px;background:var(--red);transform:translateX(-1px)}
+.cc-near{margin-top:10px}
+.cc-near-k{font:600 13px var(--ff);color:#5b6660;margin-bottom:6px}
+.cc-near-row{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}
+.cc-nb{aspect-ratio:1/1;border:3px solid #999;border-radius:6px;overflow:hidden;background:#eee}
+.cc-nb img{width:100%;height:100%;object-fit:cover;display:block}
+.cc-near-say{font:500 15px/1.35 var(--ff);margin-top:6px}
+.cc-note{font:500 13px/1.4 var(--ff);color:#5b6660;margin:8px 0 0}
+.cc-bad{color:var(--red)!important;font-weight:700}
+.cc-good{color:#1d7a46!important}
+.cc-cards{display:flex;flex-direction:column;gap:10px}
+.cc-card{border:1.5px solid var(--line);border-left:7px solid var(--cc-c);border-radius:11px;padding:10px;background:#fffefb}
+.cc-card-empty{background:#f6f7f8}
+.cc-card-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.cc-dot{width:12px;height:12px;border-radius:50%;background:var(--cc-c);flex:none}
+.cc-name{font-weight:800;flex:1 1 120px}
+.cc-name-fixed{font:800 16px var(--ff);flex:1 1 auto}
+.cc-never{font:600 12px var(--ff);color:#5b6660;background:#e7e9ec;border-radius:20px;padding:4px 8px}
+.cc-price{font:600 13px var(--ff);display:inline-flex;align-items:center;gap:4px;color:#5b6660}
+.cc-price .cc-in{width:72px}
+.cc-psay{font:600 12px var(--ff);color:#1d7a46;white-space:nowrap}
+.cc-psay-bad{color:var(--red)}
+.cc-ms{font-weight:800;color:var(--ink)}
+.cc-card-say{font:500 13px/1.3 var(--ff);color:#5b6660;margin:6px 0 0}
+.cc-card-mid{display:flex;align-items:center;gap:10px;margin-top:8px;flex-wrap:wrap}
+.cc-hold{background:var(--cc-c)}
+.cc-hold.cc-holding{outline:3px solid var(--ink);filter:brightness(.9)}
+.cc-count{font:500 14px var(--ff)}
+.cc-warn{font:700 12px var(--ff);color:var(--red);margin-left:6px}
+.cc-thumbs{display:flex;gap:3px;margin-top:8px;flex-wrap:nowrap;overflow:hidden;min-height:0}
+.cc-thumbs img{width:34px;height:34px;object-fit:cover;border-radius:4px;flex:none}
+.cc-more{font:700 12px var(--ff);color:#5b6660;align-self:center;margin-left:4px}
+.cc-card-foot{display:flex;gap:14px;margin-top:4px}
+.cc-add{margin-top:10px;width:100%}
+.cc-teach{margin-top:14px;display:flex;flex-direction:column;gap:8px;align-items:stretch}
+.cc-teach-btn{background:#1f7ae0}
+.cc-st{font:600 14px/1.35 var(--ff)}
+.cc-st-off{color:#5b6660}.cc-st-go{color:#1f5fb0}.cc-st-warn{color:#b26a00}.cc-st-ok{color:#1d7a46}
+.cc-printer{background:#2b2f2d;border-radius:12px;padding:12px;border:4px solid transparent}
+.cc-printer.cc-alarm{border-color:var(--red)}
+.cc-paper{background:var(--paper);font-family:var(--mono);color:#222;padding:14px 14px 10px;border-radius:3px;min-height:260px;display:flex;flex-direction:column}
+.cc-p-head{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;border-bottom:2px dashed #c8c2b4;padding-bottom:8px;margin-bottom:6px;text-align:center}
+.cc-p-head b{font-size:20px;letter-spacing:.06em}
+.cc-p-lines{flex:1;max-height:330px;overflow:auto}
+.cc-line{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;font-size:15px;padding:4px 0}
+.cc-l-name{min-width:0;overflow-wrap:anywhere}
+.cc-l-amt{flex:none;white-space:nowrap}
+.cc-l-bad{color:var(--red);font-weight:700}
+.cc-line-staff small{display:block;font-weight:500;font-size:12px;margin-top:2px}
+.cc-line-staff{background:#ffe2df;color:#b3261e;font-weight:700;font-size:13px;padding:5px 6px;margin:2px -6px;border-radius:4px}
+.cc-p-none{font-size:13px;color:#8a8478;padding:18px 0;text-align:center}
+.cc-p-total{display:flex;justify-content:space-between;font-weight:800;font-size:18px;border-top:2px dashed #c8c2b4;padding-top:8px;margin-top:6px}
+.cc-p-foot{font-size:12px;color:#6b665c;text-align:center;margin-top:6px}
+.cc-cutoff{margin-top:14px;background:#f6f3ec;border-radius:10px;padding:10px 12px}
+.cc-range{width:100%;margin:8px 0 2px;accent-color:var(--red)}
+.cc-range.cc-hover{outline:2px solid #1f7ae0;border-radius:6px}
+.cc-cut-say{font:500 13px/1.35 var(--ff);margin:4px 0 0;color:#3b443f}
+.cc-cut-note{font:500 12px/1.35 var(--ff);margin:6px 0 0;color:#6b665c}
+.cc-row{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+.cc-row .cc-btn{flex:1}
+.cc-recbox{margin-top:12px;border-top:1.5px solid var(--line);padding-top:12px}
+.cc-recbtn{background:var(--red);width:100%}
+.cc-recbox a{color:#1f5fb0}
+.cc-probs{background:#fff4e5;border:1.5px solid #f0c27a;border-radius:10px;padding:8px 12px;margin-bottom:10px;font:500 13px/1.4 var(--ff);color:#5a3a00}
+.cc-probs ul{margin:4px 0 0;padding-left:18px}
+.cc-lastrun{margin-top:10px;background:#f6f3ec;border-radius:10px;padding:8px 10px;font:500 13px/1.4 var(--ff);display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.cc-lastrun>span:first-child{flex:1 1 100%}
+.cc-modal{position:fixed;inset:0;background:rgba(10,20,16,.72);display:flex;align-items:center;justify-content:center;z-index:50;padding:20px}
+.cc-video .cc-modal{position:absolute}
+.cc-modal-in{background:#2b2f2d;border-radius:14px;padding:18px;display:flex;flex-direction:column;align-items:center;gap:10px;max-height:100%;overflow:auto}
+.cc-modal-in .cc-note{color:#dfe6e2}
+.cc-paper-big{width:420px;max-width:80vw;min-height:420px}
+.cc-paper-big .cc-p-lines{max-height:none}
+.cc-paper-big .cc-line{font-size:17px}
+.cc-foot{font:500 12px/1.4 var(--ff);color:#6b665c;text-align:center;padding:4px 24px 20px}
+.cc-foot .cc-link{font-size:12px;color:#1f5fb0}
+.cc-when{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:8px;font:600 12px var(--ff);color:#5b6660}
+.cc-seg{font:700 12px/1 var(--ff);padding:6px 9px;border:1.5px solid var(--line);background:#fff;color:#3b443f;border-radius:20px;cursor:pointer}
+.cc-seg.cc-on{background:var(--ink);border-color:var(--ink);color:#fff}
+.cc-seg.cc-hover{border-color:var(--ink)}
+.cc-staffpill{background:#ffe2df;color:#b3261e}
+.cc-playback{width:100%;max-height:62vh;background:#000;border-radius:8px;display:block;object-fit:contain}
+.cc-watchbox{max-width:min(1180px,96vw)}
+.cc-watch-row{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap;justify-content:center;width:100%}
+.cc-watch-vid{flex:1 1 520px;min-width:280px}
+.cc-watch-rcpt{flex:0 1 340px;min-width:260px}
+.cc-watch-rcpt .cc-paper{min-height:0}
+.cc-watch-rcpt .cc-p-lines{max-height:46vh}
+.cc-watch-k{font:800 14px var(--ff);color:#ffd23f;letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px}
+.cc-watch-check{max-width:760px;text-align:center}
+.cc-p-run{font-weight:700}
+.cc-watch{padding:7px 10px;font-size:13px;margin:6px 6px 0 0}
+.cc-watchbox .cc-row{width:100%;max-width:560px}
+.cc-watchbox .cc-row .cc-btn{white-space:nowrap}
+/* final version (Astra V2): the out-of-date tab window, and whether the last run is ready to turn in */
+.cc-stalebox{max-width:640px;text-align:center}
+.cc-stale-h{margin:0;color:#ffd23f;font:800 22px/1.3 var(--ff)}
+.cc-run-ok{color:#1d7a46;font-weight:700}
+.cc-run-bad{color:var(--red);font-weight:700}
+
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="vendor/tf.min.js"></script>
+<script>
+/* Checkout Cam · Pocket Mart
+   Starter School's Snack Checkout Challenge.
+
+   CC.init()                      -> a fresh state (what localStorage keeps)
+   CC.reduce(state, action)       -> the next state (pure)
+   CC.view(state, meta, opts)     -> the whole page as HTML (the videos render this with opts.mode = 'video')
+   CC.vote(index, feature, k)     -> the nearest-photo vote (pure; used by the page and the tests)
+   CC.decide(mem, guess, cutoff, now) -> what the checkout does with a steady guess (pure)
+   CC.mount(el)                   -> the live page: camera, picture model, events, localStorage, sounds, recording
+
+   How the camera decides: a ready-made picture model (MobileNet v2, the one Teachable Machine uses) turns each
+   picture into 1,280 numbers. "Teach the camera" keeps those numbers for every example photo. For each new
+   picture, the page finds the 10 example photos whose numbers are closest. The class with the most of those
+   10 photos wins, and "how sure" is how many of the 10 agree: 9 of 10 = 90% sure. */
+(function (G) {
+  'use strict';
+  const CC = {};
+  const K = 10, MIN_PHOTOS = 10, MAX_PHOTOS = 80, MAX_CLASSES = 6, STEADY = 6, GAP_MS = 1200;
+  const COLORS = ['#7d8a96', '#e4572e', '#1f7ae0', '#f2a516', '#2fa35a', '#9b51e0'];
+  const STORE = 'pocketmart-checkout-cam-v1';
+  Object.assign(CC, { K, MIN_PHOTOS, MAX_PHOTOS, MAX_CLASSES, STEADY, GAP_MS, COLORS, STORE });
+
+  /* ---------- state ---------- */
+  CC.init = () => ({
+    v: 1,
+    first: '', last: '',
+    money: '$',
+    classes: [
+      { id: 'empty', name: 'Empty counter', empty: true, price: '', photos: [], color: 0 },
+      { id: 'c1', name: 'Snack 1', price: '', photos: [], color: 1 },
+      { id: 'c2', name: 'Snack 2', price: '', photos: [], color: 2 },
+    ],
+    next: 3,
+    taught: null,          // { at, ms, ids: [photo ids used], classes: n }
+    cutoff: 0,             // 0 = off; staff check when fewer than cutoff% of the 10 closest photos agree
+    receipt: [],           // { kind: 'item' | 'staff', why: 'class' | 'unsure', cls, name, price, sure, at }
+    runs: 0,               // how many 30-second videos this browser has recorded (the run number in the file names)
+    lastRun: null,         // the receipt at the end of the last video: { run, rows, total, at, money }
+  });
+
+  const clone = (s) => JSON.parse(JSON.stringify(s));
+  const freeColor = (s) => { for (let c = 1; c < COLORS.length; c++) if (!s.classes.some((k) => k.color === c)) return c; return 1; };
+  CC.cls = (s, id) => s.classes.find((c) => c.id === id);
+  // A price is dollars and cents: 2, 2.5, 2.50, 0,50, .5 or $2.00. Anything else (50¢, 1.2.5, -2, 1,000, abc) is not read as a price.
+  CC.parsePrice = (p) => {
+    let t = String(p == null ? '' : p).trim();
+    if (!t) return { ok: false, empty: true };
+    t = t.replace(/^\$\s*/, '');
+    if (/^\d{1,5}([.,]\d{0,2})?$/.test(t) || /^[.,]\d{1,2}$/.test(t)) return { ok: true, n: Math.round(parseFloat(t.replace(',', '.')) * 100) / 100 };
+    return { ok: false };
+  };
+  CC.priceNum = (p) => { const r = CC.parsePrice(p); return r.ok ? r.n : null; };
+  CC.money = (s, n) => (n == null ? 'no price' : (s.money || '$') + n.toFixed(2));
+  CC.sumRows = (rows) => rows.reduce((t, r) => t + (r.kind === 'item' && r.price != null ? r.price : 0), 0);
+  CC.total = (s) => CC.sumRows(s.receipt);
+  CC.usable = (c) => c.photos.length >= MIN_PHOTOS;
+  CC.sig = (s) => s.classes.filter(CC.usable).map((c) => c.id + ':' + c.photos.map((p) => p.id).join(',')).join('|');
+  CC.teachProblem = (s) => {
+    const ready = s.classes.filter(CC.usable);
+    if (ready.length < 2) return 'Give at least 2 classes ' + MIN_PHOTOS + ' or more example photos each.';
+    return null;
+  };
+  CC.changed = (s) => !!s.taught && s.taught.sig !== CC.sig(s);
+  CC.taughtHas = (s, id) => !!s.taught && s.taught.sig.split('|').some((x) => x.split(':')[0] === id);
+  // File names keep letters from every writing system (太郎, نور, Renée → renee). Accents on Latin letters are dropped.
+  CC.cleanName = (x) => String(x || '').trim().normalize('NFD').replace(/(\p{Script=Latin})\p{M}+/gu, '$1').normalize('NFC').toLowerCase().replace(/[^\p{L}\p{N}\p{M}]+/gu, '-').replace(/^-+|-+$/g, '');
+  CC.fileBase = (s) => {
+    const f = CC.cleanName(s.first), l = CC.cleanName(s.last);
+    return f && l ? f + '_' + l : null;
+  };
+  CC.fileName = (s, kind, run) => (CC.fileBase(s) || 'firstname_lastname') + '_' + kind + '_run' + run;
+  // What would spoil the 30-second run. Record waits until this list is empty.
+  CC.runProblems = (s) => {
+    const out = [];
+    if (!CC.fileBase(s)) out.push('Type your first and last name at the top of the page.');
+    const snacks = s.classes.filter((c) => !c.empty);
+    snacks.forEach((c, i) => { if (!String(c.name || '').trim()) out.push('Card ' + (i + 1) + ' has no name. Click its name box and type what it is.'); });
+    snacks.forEach((c) => { const n = c.photos.length; if (n > 0 && n < MIN_PHOTOS) out.push((String(c.name || '').trim() || 'A card') + ' has only ' + n + ' photo' + (n === 1 ? '' : 's') + '. The camera needs at least ' + MIN_PHOTOS + '. Press and hold Hold to add photos for about 20, then click Teach the camera.'); });
+    if (!s.taught) { out.push('Teach the camera first.'); return out; }
+    if (CC.changed(s)) out.push('Your photos changed. Click Teach the camera.');
+    if (!CC.taughtHas(s, 'empty')) out.push('Teach the Empty counter: about 20 photos of your counter with nothing on it, then Teach the camera.');
+    s.classes.filter((c) => !c.empty && !c.staff && CC.taughtHas(s, c.id)).forEach((c) => { if (!CC.parsePrice(c.price).ok) out.push(c.name + ' has no price. Type one, like 2.00. If it\'s your cheat, click Call staff on its card.'); });
+    const sold = snacks.filter((c) => !c.staff && CC.taughtHas(s, c.id) && String(c.name || '').trim());
+    if (sold.length < 4) out.push('Your run needs 4 different snacks that charge a price. Your camera knows ' + sold.length + '. Add a card for each missing snack, take about 20 photos, then click Teach the camera.');
+    if (!s.cutoff && !s.classes.some((c) => c.staff && CC.taughtHas(s, c.id))) out.push('Nothing can call staff yet. Set your cheat\'s class to Call staff, or turn on the cutoff (Mission 3).');
+    return out;
+  };
+
+  // A finished run is ready to turn in when its receipt has at least 4 different snacks charged at a price and one staff check.
+  CC.runMissing = (lr) => {
+    if (!lr) return [];
+    const kinds = new Set(lr.rows.filter((r) => r.kind === 'item' && r.price != null).map((r) => r.cls)).size;
+    const staff = lr.rows.filter((r) => r.kind === 'staff').length, out = [];
+    if (kinds < 4) out.push(kinds + ' different snack' + (kinds === 1 ? '' : 's') + ' charged (you need 4)');
+    if (!staff) out.push('no staff check (your cheat has to call staff)');
+    return out;
+  };
+  CC.runSay = (lr) => {
+    const miss = CC.runMissing(lr);
+    if (miss.length) return `<span class="cc-run-bad">Not ready to turn in: ${miss.join(', and ')}. Record again.</span>`;
+    const kinds = new Set(lr.rows.filter((r) => r.kind === 'item' && r.price != null).map((r) => r.cls)).size, staff = lr.rows.filter((r) => r.kind === 'staff').length;
+    return `<span class="cc-run-ok">${kinds} snacks charged · ${staff} staff check${staff === 1 ? '' : 's'}</span>`;
+  };
+
+  CC.reduce = (s0, a) => {
+    const s = clone(s0);
+    const c = a.id ? CC.cls(s, a.id) : null;
+    switch (a.type) {
+      case 'first': s.first = String(a.value).slice(0, 30); break;
+      case 'last': s.last = String(a.value).slice(0, 30); break;
+      case 'money': s.money = String(a.value).slice(0, 3) || '$'; break;
+      case 'rename': if (c && !c.empty) c.name = String(a.value).slice(0, 24); break;
+      case 'price': if (c && !c.empty) c.price = String(a.value).slice(0, 8); break;
+      case 'whenSeen': if (c && !c.empty) c.staff = a.value === 'staff'; break;
+      case 'addClass':
+        if (s.classes.length < MAX_CLASSES) {
+          const n = s.classes.filter((k) => !k.empty).length + 1;
+          s.classes.push({ id: 'c' + s.next, name: 'Snack ' + n, price: '', photos: [], color: freeColor(s) });
+          s.next++;
+        }
+        break;
+      case 'removeClass': if (c && !c.empty) s.classes = s.classes.filter((k) => k.id !== a.id); break;
+      case 'addPhoto': if (c && c.photos.length < MAX_PHOTOS) c.photos.push(a.photo); break;
+      case 'clearPhotos': if (c) c.photos = []; break;
+      case 'teach': if (!CC.teachProblem(s)) s.taught = { at: a.at, ms: a.ms, sig: CC.sig(s), classes: s.classes.filter(CC.usable).length, photos: s.classes.filter(CC.usable).reduce((t, k) => t + k.photos.length, 0) }; break;
+      case 'cutoff': s.cutoff = Math.max(0, Math.min(100, Math.round(+a.value / 10) * 10)); break;
+      case 'ring':
+      case 'staff': {
+        const k = CC.cls(s, a.cls); if (!k || k.empty) break;
+        const asStaff = a.type === 'staff' || k.staff;
+        s.receipt.push({ kind: asStaff ? 'staff' : 'item', why: asStaff ? (k.staff ? 'class' : 'unsure') : null, cls: k.id, name: k.name, price: asStaff ? null : CC.priceNum(k.price), sure: a.sure, at: a.at });
+        if (s.receipt.length > 60) s.receipt = s.receipt.slice(-60);
+        break;
+      }
+      case 'clearReceipt': s.receipt = []; break;
+      case 'startRun': s.receipt = []; s.runs = (s.runs || 0) + 1; break;
+      case 'endRun': s.lastRun = a.snap ? clone(a.snap) : { run: s.runs || 1, rows: clone(s.receipt), total: CC.total(s), at: a.at, money: s.money }; break;
+      case 'undoRun': s.runs = Math.max(0, a.runs || 0); break;
+      case 'reset': return CC.init();
+      default: break;
+    }
+    return s;
+  };
+
+  /* ---------- the nearest-photo vote ---------- */
+  // index: [{ cls, pid, f: Float32Array (unit length) }]
+  CC.vote = (index, f, k = K) => {
+    if (!index || index.length === 0) return null;
+    const sims = index.map((e, i) => { let d = 0; const g = e.f; for (let j = 0; j < g.length; j++) d += g[j] * f[j]; return { i, d }; });
+    sims.sort((a, b) => b.d - a.d);
+    const top = sims.slice(0, Math.min(k, sims.length));
+    const votes = {}, simsum = {};
+    top.forEach((t) => { const c = index[t.i].cls; votes[c] = (votes[c] || 0) + 1; simsum[c] = (simsum[c] || 0) + t.d; });
+    let best = null;
+    Object.keys(votes).forEach((c) => { if (!best || votes[c] > votes[best] || (votes[c] === votes[best] && simsum[c] > simsum[best])) best = c; });
+    return { cls: best, agree: votes[best], of: top.length, sure: Math.round((votes[best] / top.length) * 100), votes, near: top.map((t) => ({ cls: index[t.i].cls, pid: index[t.i].pid, d: +t.d.toFixed(3) })) };
+  };
+
+  // The checkout's memory: { win: the last 2 x STEADY guesses, last: the class it last acted on, lastAt }.
+  // - 5 or more of the last STEADY guesses "Empty counter": the counter is clear, so the next snack can ring.
+  // - The last STEADY guesses (about 0.7 s) all name the same snack, each one at or above the cutoff: ring it now.
+  // - Otherwise, once the last 2 x STEADY guesses (about 1.4 s) are all a snack: add up their votes. The top snack's
+  //   share under the cutoff -> STAFF CHECK; at or above it -> ring that snack.
+  //   (A snack moving into view looks unsure for a moment and still rings once it is steady; a snack that stays
+  //   unsure, or keeps changing its name, calls staff.)
+  // One snack rings once. Until the counter is clear again, a new snack needs all of its last STEADY guesses
+  // to agree, so one unsure snack that flickers between two names sets off one alarm, not five.
+  CC.decide = (mem, guess, cutoff, now, isEmpty) => {
+    const m = Object.assign({ win: [], last: null, lastAt: -1e9 }, mem); m.win = (m.win || []).slice();
+    if (!guess) return { mem: m, act: null };
+    m.win.push({ cls: guess.cls, votes: guess.votes, of: guess.of, sure: guess.sure }); if (m.win.length > 2 * STEADY) m.win.shift();
+    if (m.win.length < STEADY) return { mem: m, act: null };
+    const recent = m.win.slice(-STEADY);
+    const nEmpty = recent.filter((g) => isEmpty(g.cls)).length;
+    if (nEmpty >= STEADY - 1) { if (m.last !== null) { m.last = null; return { mem: m, act: 'clear' }; } return { mem: m, act: null }; }
+    if (nEmpty > 0) return { mem: m, act: null };
+    const share = (list) => { const sum = {}; let all = 0; list.forEach((g) => { all += g.of; Object.keys(g.votes || {}).forEach((c) => { sum[c] = (sum[c] || 0) + g.votes[c]; }); }); let top = null; Object.keys(sum).forEach((c) => { if (!isEmpty(c) && (top === null || sum[c] > sum[top])) top = c; }); return top === null ? null : { top, sure: Math.round((sum[top] / all) * 100) }; };
+    let act = null, cls = null, sure = 0;
+    const same = recent.every((g) => g.cls === recent[0].cls), lowest = Math.min(...recent.map((g) => (g.sure == null ? Math.round((g.votes[g.cls] / g.of) * 100) : g.sure)));
+    if (same && lowest >= cutoff) { act = 'ring'; cls = recent[0].cls; sure = share(recent).sure; }
+    else if (m.win.length >= 2 * STEADY && m.win.every((g) => !isEmpty(g.cls))) {
+      const L = share(m.win); if (L) { cls = L.top; sure = L.sure; act = L.sure < cutoff ? 'staff' : 'ring'; }
+    }
+    if (!act) return { mem: m, act: null };
+    const agree = recent.filter((g) => g.cls === cls).length;
+    if (m.last === cls) return { mem: m, act: null };
+    if (m.last !== null && agree < STEADY) return { mem: m, act: null };
+    if (now - m.lastAt < GAP_MS) return { mem: m, act: null };
+    m.last = cls; m.lastAt = now;
+    return { mem: m, act, cls, sure };
+  };
+
+  /* ---------- feature packing (localStorage keeps 1 byte per number) ---------- */
+  CC.pack = (f) => {
+    let mx = 0; for (let i = 0; i < f.length; i++) if (f[i] > mx) mx = f[i];
+    const u = new Uint8Array(f.length); for (let i = 0; i < f.length; i++) u[i] = mx > 0 ? Math.round((Math.max(0, f[i]) / mx) * 255) : 0;
+    let b = ''; for (let i = 0; i < u.length; i++) b += String.fromCharCode(u[i]);
+    return btoa(b);
+  };
+  CC.unpack = (str) => {
+    const b = atob(str); const f = new Float32Array(b.length); let n = 0;
+    for (let i = 0; i < b.length; i++) { f[i] = b.charCodeAt(i); n += f[i] * f[i]; }
+    n = Math.sqrt(n) || 1; for (let i = 0; i < f.length; i++) f[i] /= n;
+    return f;
+  };
+
+
+  /* ---------- webm length fix: Chrome's recorder leaves the clip's length out of the file, so players can't
+     scrub it. This writes the Duration into the file's Info section (same idea as the fix-webm-duration library). */
+  CC.fixWebmDuration = (u8, ms) => {
+    try {
+      const vlen = (b) => { for (let i = 0; i < 8; i++) if (b & (0x80 >> i)) return i + 1; return 0; };
+      const readId = (p) => { const n = vlen(u8[p]); let v = 0; for (let i = 0; i < n; i++) v = v * 256 + u8[p + i]; return { v, n }; };
+      const readSize = (p) => { const n = vlen(u8[p]); let v = u8[p] & (0xff >> n); let unknown = v === (0xff >> n); for (let i = 1; i < n; i++) { v = v * 256 + u8[p + i]; if (u8[p + i] !== 0xff) unknown = false; } return { v, n, unknown }; };
+      let p = 0; const h = readId(p); if (h.v !== 0x1A45DFA3) return null; p += h.n; const hs = readSize(p); p += hs.n + hs.v;
+      const sg = readId(p); if (sg.v !== 0x18538067) return null; p += sg.n; const ss = readSize(p); const segSizePos = p; p += ss.n; const segData = p;
+      const segEnd = ss.unknown ? u8.length : Math.min(u8.length, segData + ss.v);
+      while (p < segEnd) {
+        const id = readId(p), idPos = p; p += id.n; const sz = readSize(p), szPos = p; p += sz.n; const data = p;
+        if (id.v === 0x1549A966) {
+          let q = data, scale = 1000000, durPos = -1, durLen = 0;
+          while (q < data + sz.v) { const cid = readId(q); q += cid.n; const cs = readSize(q); q += cs.n; if (cid.v === 0x2AD7B1) { let v = 0; for (let i = 0; i < cs.v; i++) v = v * 256 + u8[q + i]; scale = v; } if (cid.v === 0x4489) { durPos = q; durLen = cs.v; } q += cs.v; }
+          const value = (ms * 1000000) / scale;
+          if (durPos >= 0) { const dv = new DataView(u8.buffer, u8.byteOffset + durPos, durLen); if (durLen === 4) dv.setFloat32(0, value); else dv.setFloat64(0, value); return u8; }
+          const el = new Uint8Array(11); el[0] = 0x44; el[1] = 0x89; el[2] = 0x88; new DataView(el.buffer).setFloat64(3, value);
+          const newSize = sz.v + 11, n = sz.n; if (newSize >= Math.pow(2, 7 * n) - 1) return null;
+          const sb = new Uint8Array(n); let v = newSize; for (let i = n - 1; i >= 0; i--) { sb[i] = v & 0xff; v = Math.floor(v / 256); } sb[0] |= 0x80 >> (n - 1);
+          const out = new Uint8Array(u8.length + 11);
+          out.set(u8.subarray(0, szPos), 0); out.set(sb, szPos); out.set(u8.subarray(data, data + sz.v), szPos + n); out.set(el, szPos + n + sz.v); out.set(u8.subarray(data + sz.v), szPos + n + sz.v + 11);
+          if (!ss.unknown) { let nv = ss.v + 11, m = ss.n; if (nv < Math.pow(2, 7 * m) - 1) { for (let i = m - 1; i >= 0; i--) { out[segSizePos + i] = nv & 0xff; nv = Math.floor(nv / 256); } out[segSizePos] |= 0x80 >> (m - 1); } }
+          return out;
+        }
+        if (sz.unknown) return null;
+        p = data + sz.v;
+      }
+    } catch (e) { return null; }
+    return null;
+  };
+
+  /* ---------- view ---------- */
+  const esc = (x) => String(x == null ? '' : x).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+  const hv = (o, k) => (o && o.hover === k ? ' cc-hover' : '') + (o && o.press === k ? ' cc-press' : '');
+  const fmtTime = (t) => { const d = new Date(t); return d.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }) + ' · ' + d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' }); };
+  const photoOf = (s, pid) => { for (const c of s.classes) for (const p of c.photos) if (p.id === pid) return { c, p }; return null; };
+
+  CC.viewTop = (s, meta, o) => `
+    <header class="cc-top">
+      <div class="cc-brand"><div class="cc-sign">POCKET MART</div><div class="cc-sub">Checkout Cam</div></div>
+      <div class="cc-who">
+        <label class="cc-lab">Your name
+          <input class="cc-in${hv(o, 'first')}" data-k="first" data-key="first" placeholder="First name" value="${esc(s.first)}" maxlength="30" autocomplete="off">
+          <input class="cc-in${hv(o, 'last')}" data-k="last" data-key="last" placeholder="Last name" value="${esc(s.last)}" maxlength="30" autocomplete="off">
+        </label>
+        <button class="cc-btn cc-ghost${hv(o, 'reset')}" data-act="reset" data-key="reset">${meta.resetArmed ? 'Click again to erase everything' : 'Reset'}</button>
+      </div>
+    </header>`;
+
+  // meta.ready: true = the checkout is ready to charge the next item; false = it just charged (or called staff) and waits for the empty counter
+  CC.viewReady = (s, meta) => {
+    if (meta.cam !== 'on' || !s.taught || meta.ready == null) return '';
+    return meta.ready ? '<div class="cc-ready cc-ready-on">● Ready for the next item</div>'
+      : `<div class="cc-ready">${meta.lastAct === 'staff' ? 'Staff check done.' : 'Charged.'} Take it away to ring the next one.</div>`;
+  };
+  CC.viewLive = (s, meta) => {
+    const L = meta.live, cam = meta.cam || 'off';
+    if (cam !== 'on') return '';
+    if (!s.taught) return `<div class="cc-see cc-see-wait"><b>Not taught yet.</b> Add example photos, then click <b>Teach the camera</b>.</div>`;
+    if (!L) return `<div class="cc-see cc-see-wait">Looking…</div>`;
+    const c = CC.cls(s, L.cls);
+    if (!c) return '';
+    const col = COLORS[c.color];
+    const nears = (L.near || []).map((n) => { const hit = photoOf(s, n.pid); const k = hit ? hit.c : null; return `<span class="cc-nb" style="border-color:${k ? COLORS[k.color] : '#999'}">${hit ? `<img alt="" src="${hit.p.th}">` : ''}</span>`; }).join('');
+    return `${CC.viewReady(s, meta)}<div class="cc-see" style="--cc-c:${col}">
+        <div class="cc-see-row"><span class="cc-see-k">I see right now</span><span class="cc-see-name">${esc(c.name)}</span><span class="cc-see-sure">${L.sure}% sure</span></div>
+        <div class="cc-bar"><i style="width:${L.sure}%"></i>${s.cutoff > 0 ? `<b class="cc-cut" style="left:${s.cutoff}%"></b>` : ''}</div>
+      </div>
+      <div class="cc-near">
+        <div class="cc-near-k">Right now: the ${L.of} example photos that look most like this</div>
+        <div class="cc-near-row">${nears}</div>
+        <div class="cc-near-say"><b>${L.agree} of ${L.of}</b> are ${esc(c.name)}, so right now the camera is <b>${L.sure}% sure</b>.</div>
+      </div>`;
+  };
+
+  CC.viewCam = (s, meta, o) => {
+    const cam = meta.cam || 'off';
+    let inner;
+    if (o && o.mode === 'video') inner = o.frame ? `<img class="cc-frame" alt="" src="${esc(o.frame)}">` : '<div class="cc-frame cc-frame-blank"></div>';
+    else inner = '<div class="cc-slot" data-slot="video"></div>';
+    const saved = s.classes.filter((c) => c.photos.length).length;
+    const over = cam === 'on' ? '' : `<div class="cc-cam-off">
+        ${cam === 'off' && s.taught ? `<p class="cc-back"><b>Welcome back.</b> Your ${saved} classes are still here. Turn on the camera to keep going.</p>` : ''}
+        ${cam === 'off' && !saved ? '<p class="cc-back">Started on another computer? Click <b>Load my work</b> at the bottom of the page.</p>' : ''}
+        ${cam === 'asking' ? '<p><b>Click Allow</b> when your browser asks to use the camera.</p>' : ''}
+        ${cam === 'blocked' ? '<p><b>The camera is blocked.</b> Click the camera icon in the address bar, choose Allow, then reload this page.</p>' : ''}
+        ${cam === 'none' ? '<p><b>No camera found.</b> This page needs a webcam.</p>' : ''}
+        ${cam === 'off' || cam === 'blocked' || cam === 'none' ? `<button class="cc-btn cc-big${hv(o, 'camera')}" data-act="camera" data-key="camera">Turn on camera</button>` : ''}
+        <p class="cc-hint">Point the camera at the table, not at your face.</p>
+      </div>`;
+    const rec = meta.rec;
+    return `<section class="cc-panel cc-cam">
+      <div class="cc-h"><span class="cc-step">1</span>Camera${meta.cams && meta.cams.length > 1 ? `<select class="cc-sel" data-k="device">${meta.cams.map((d) => `<option value="${esc(d.id)}"${d.id === meta.device ? ' selected' : ''}>${esc(d.label)}</option>`).join('')}</select>` : ''}</div>
+      <div class="cc-view${meta.alarm ? ' cc-alarm' : ''}${meta.beep ? ' cc-beeping' : ''}">${inner}${over}
+        ${meta.capturing ? `<div class="cc-capt">Adding photos to <b>${esc((CC.cls(s, meta.capturing) || {}).name || '')}</b>…</div>` : ''}
+        ${meta.alarm ? '<div class="cc-alarm-tag">STAFF CHECK</div>' : ''}
+        ${rec ? `<div class="cc-rec">${rec.count ? 'Recording starts in ' + rec.count : '<i></i>REC 0:' + String(rec.left).padStart(2, '0') + ' left'}</div>` : ''}
+      </div>
+      <p class="cc-tip">Point the camera at the table, not at your face, so your video shows only your counter.</p>
+      <div class="cc-live" data-region="live">${CC.viewLive(s, meta)}</div>
+      ${meta.model === 'loading' ? '<p class="cc-note">Loading the picture model… the first time can take a few seconds.</p>' : ''}
+      ${meta.model === 'error' ? '<p class="cc-note cc-bad">The picture model didn\'t load. Check your internet and reload the page.</p>' : ''}
+    </section>`;
+  };
+
+  CC.viewPhotos = (c) => {
+    const last = c.photos.slice(-12).reverse();
+    return `<div class="cc-thumbs">${last.map((p) => `<img alt="" src="${p.th}">`).join('')}${c.photos.length > 12 ? `<span class="cc-more">+${c.photos.length - 12}</span>` : ''}</div>`;
+  };
+
+  // What the page understood from a price box, shown beside it.
+  CC.viewPriceSay = (s, c) => {
+    const r = CC.parsePrice(c.price);
+    if (r.ok) return `<span class="cc-psay">= ${esc(CC.money(s, r.n))}${r.n === 0 ? ' (free)' : ''}</span>`;
+    return `<span class="cc-psay cc-psay-bad">${r.empty ? 'Type a price' : 'Type a price like 0.50'}</span>`;
+  };
+  CC.viewCard = (s, c, meta, o) => {
+    const n = c.photos.length, col = COLORS[c.color];
+    const warn = n > 0 && n < MIN_PHOTOS ? `<span class="cc-warn">Needs at least ${MIN_PHOTOS}</span>` : '';
+    const armed = meta.clearArmed === c.id, rmArmed = meta.removeArmed === c.id;
+    return `<div class="cc-card${c.empty ? ' cc-card-empty' : ''}" data-card="${c.id}" style="--cc-c:${col}">
+      <div class="cc-card-top">
+        <span class="cc-dot"></span>
+        ${c.empty ? `<span class="cc-name-fixed">Empty counter</span>` : `<input class="cc-in cc-name${hv(o, 'name-' + c.id)}" data-k="rename" data-id="${c.id}" data-key="name-${c.id}" value="${esc(c.name)}" maxlength="24" aria-label="Class name">`}
+        ${c.empty ? `<span class="cc-never">no price</span>` : c.staff ? `<span class="cc-never cc-staffpill">calls staff</span>` : `<label class="cc-price">Price <span class="cc-ms">${esc(s.money)}</span><input class="cc-in${hv(o, 'price-' + c.id)}" data-k="price" data-id="${c.id}" data-key="price-${c.id}" value="${esc(c.price)}" placeholder="0.00" inputmode="decimal" maxlength="8"></label><span data-pricesay="${c.id}">${CC.viewPriceSay(s, c)}</span>`}
+      </div>
+      ${c.empty ? '' : `<div class="cc-when"><span>When the camera sees it:</span><button class="cc-seg${c.staff ? '' : ' cc-on'}${hv(o, 'charge-' + c.id)}" data-act="whenSeen" data-v="charge" data-id="${c.id}" data-key="charge-${c.id}">Charge the price</button><button class="cc-seg${c.staff ? ' cc-on' : ''}${hv(o, 'callstaff-' + c.id)}" data-act="whenSeen" data-v="staff" data-id="${c.id}" data-key="callstaff-${c.id}">Call staff</button></div>`}
+      ${c.empty ? '<div class="cc-card-say">Photos of your counter with nothing on it.</div>' : ''}
+      <div class="cc-card-mid">
+        <button class="cc-btn cc-hold${hv(o, 'hold-' + c.id)}${meta.capturing === c.id ? ' cc-holding' : ''}" data-hold="${c.id}" data-key="hold-${c.id}"${meta.cam !== 'on' || n >= MAX_PHOTOS ? ' disabled' : ''}>${n >= MAX_PHOTOS ? 'Full (' + MAX_PHOTOS + ' photos)' : 'Hold to add photos'}</button>
+        <span class="cc-count" data-count="${c.id}"><b>${n}</b> example photo${n === 1 ? '' : 's'} ${warn}</span>
+      </div>
+      <div data-thumbs="${c.id}">${CC.viewPhotos(c)}</div>
+      <div class="cc-card-foot">
+        ${n ? `<button class="cc-link${hv(o, 'clear-' + c.id)}" data-act="clearPhotos" data-id="${c.id}" data-key="clear-${c.id}">${armed ? 'Click again to delete ' + n + ' photos' : 'Delete photos'}</button>` : ''}
+        ${c.empty ? '' : `<button class="cc-link${hv(o, 'remove-' + c.id)}" data-act="removeClass" data-id="${c.id}" data-key="remove-${c.id}">${rmArmed ? 'Click again to remove this class' : 'Remove class'}</button>`}
+      </div>
+    </div>`;
+  };
+
+  CC.viewClasses = (s, meta, o) => {
+    const prob = CC.teachProblem(s), changed = CC.changed(s);
+    let status;
+    if (meta.teaching) status = '<span class="cc-st">Teaching…</span>';
+    else if (prob) status = `<span class="cc-st cc-st-off">${prob}</span>`;
+    else if (!s.taught) status = '<span class="cc-st cc-st-go">Ready. Click Teach the camera.</span>';
+    else if (changed) status = '<span class="cc-st cc-st-warn">Your photos changed. Click Teach the camera again to use them.</span>';
+    else status = `<span class="cc-st cc-st-ok">Taught: ${s.taught.classes} classes from ${s.taught.photos} example photos.</span>`;
+    return `<section class="cc-panel cc-classes">
+      <div class="cc-h"><span class="cc-step">2</span>Classes <span class="cc-h-say">A class is one kind of thing the camera knows.</span></div>
+      <div class="cc-cards">${s.classes.filter((c) => !c.empty).concat(s.classes.filter((c) => c.empty)).map((c) => CC.viewCard(s, c, meta, o)).join('')}</div>
+      ${s.classes.length < MAX_CLASSES ? `<button class="cc-btn cc-ghost cc-add${hv(o, 'addClass')}" data-act="addClass" data-key="addClass">+ Add a class</button>` : `<p class="cc-note">That's the most: ${MAX_CLASSES} classes.</p>`}
+      <div class="cc-teach">
+        <button class="cc-btn cc-big cc-teach-btn${hv(o, 'teach')}" data-act="teach" data-key="teach"${prob || meta.teaching ? ' disabled' : ''}>Teach the camera</button>
+        ${status}
+      </div>
+    </section>`;
+  };
+
+  // One receipt line. A staff check says on a second line what called staff: the cutoff (with the at-checkout percent) or a Call staff class.
+  CC.staffWhy = (r) => (r.why === 'class' ? 'Set to Call staff' : `Under your cutoff: ${r.sure}% sure at checkout`);
+  CC.viewLine = (money, r) => r.kind === 'item'
+    ? `<div class="cc-line"><span class="cc-l-name">${esc(r.name)}</span><span class="cc-l-amt${r.price == null ? ' cc-l-bad' : ''}">${esc(CC.money({ money }, r.price))}</span></div>`
+    : `<div class="cc-line cc-line-staff"><span class="cc-l-name">STAFF CHECK: ${esc(r.name)}${r.why === 'class' ? '' : '?'}<small>${esc(CC.staffWhy(r))}</small></span><span class="cc-l-amt">not charged</span></div>`;
+  // rows: the receipt lines to show; head: extra header line (the run number on a video's receipt)
+  CC.viewPaper = (s, meta, opt = {}) => {
+    const rows = opt.rows || s.receipt, money = opt.money || s.money;
+    const lines = rows.map((r) => CC.viewLine(money, r)).join('');
+    const items = rows.filter((r) => r.kind === 'item').length, staff = rows.length - items;
+    const who = [s.first, s.last].filter(Boolean).join(' ');
+    const t = opt.at || meta.now || Date.now();
+    return `<div class="cc-paper${opt.big ? ' cc-paper-big' : ''}">
+      <div class="cc-p-head"><b>POCKET MART</b><span>Self checkout · Checkout Cam</span>${opt.head ? `<span class="cc-p-run">${esc(opt.head)}</span>` : ''}<span>${esc(fmtTime(t))}</span>${who ? `<span>Engineer: ${esc(who)}</span>` : ''}</div>
+      <div class="cc-p-lines" data-region="${opt.rows ? 'runlines' : 'lines'}">${lines || `<div class="cc-p-none">${opt.rows ? 'No items' : 'Hold up a snack to ring it up.'}</div>`}</div>
+      <div class="cc-p-total"><span>TOTAL</span><span>${esc(CC.money({ money }, CC.sumRows(rows)))}</span></div>
+      <div class="cc-p-foot">${items} item${items === 1 ? '' : 's'}${staff ? ` · ${staff} staff check${staff === 1 ? '' : 's'}` : ''}</div>
+    </div>`;
+  };
+  CC.cutSay = (s) => (s.cutoff ? `When the camera is less than ${s.cutoff}% sure at checkout, the staff check alarm sounds and the snack is not charged.` : 'Off: the cutoff is off, so snacks are charged even when the camera isn\'t sure. Classes set to Call staff still call staff.');
+
+  CC.viewReceipt = (s, meta, o) => {
+    const rec = meta.rec, ext = meta.ext || 'webm';
+    const probs = rec ? [] : CC.runProblems(s);
+    const nextName = CC.fileName(s, 'checkout', (s.runs || 0) + 1) + '.' + ext;
+    const lr = s.lastRun;
+    return `<section class="cc-panel cc-rcpt">
+      <div class="cc-h"><span class="cc-step">3</span>Receipt</div>
+      <div class="cc-printer${meta.alarm ? ' cc-alarm' : ''}">${CC.viewPaper(s, meta)}</div>
+      <div class="cc-cutoff">
+        <label class="cc-lab" for="cc-cut">Sure-enough cutoff: <b>${s.cutoff ? s.cutoff + '%' : 'Off'}</b></label>
+        <input id="cc-cut" class="cc-range${hv(o, 'cutoff')}" type="range" min="0" max="100" step="10" value="${s.cutoff}" data-k="cutoff" data-key="cutoff">
+        <p class="cc-cut-say" data-region="cutsay">${CC.cutSay(s)}</p>
+        <p class="cc-cut-note">The camera checks several pictures before it charges you. Watch the receipt to see what it decided.</p>
+      </div>
+      <div class="cc-row">
+        <button class="cc-btn cc-ghost${hv(o, 'clearReceipt')}" data-act="clearReceipt" data-key="clearReceipt">Clear receipt</button>
+      </div>
+      <div class="cc-recbox">
+        ${probs.length && meta.showProbs ? `<div class="cc-probs"><b>Fix these first, then click Record again:</b><ul>${probs.map((p) => `<li>${esc(p)}</li>`).join('')}</ul></div>` : ''}
+        <button class="cc-btn cc-big cc-recbtn${hv(o, 'record')}" data-act="record" data-key="record"${rec || meta.cam !== 'on' ? ' disabled' : ''}>${rec ? (rec.count ? 'Get ready…' : 'Recording…') : '● Record 30 seconds'}</button>
+        <p class="cc-note">Clears the receipt, counts down 3, 2, 1, then records only the camera square and the receipt. Saves <b>${esc(nextName)}</b> to your Downloads folder.</p>
+        ${meta.recMsg ? `<p class="cc-note ${meta.recMsg.bad ? 'cc-bad' : 'cc-good'}">${meta.recMsg.html}</p>` : ''}
+        ${lr && !rec ? `<div class="cc-lastrun"><span>Your last video: <b>run ${lr.run}</b>, TOTAL ${esc(CC.money({ money: lr.money }, lr.total))} · ${CC.runSay(lr)}</span>
+          ${meta.lastRec && meta.lastRec.run === lr.run ? `<button class="cc-btn cc-ghost cc-watch${hv(o, 'watch')}" data-act="watch" data-key="watch">▶ Watch your video</button>` : ''}
+          <button class="cc-btn cc-ghost cc-watch${hv(o, 'saveRunReceipt')}" data-act="saveRunReceipt" data-key="saveRunReceipt">Save this video's receipt</button>
+          ${meta.receiptMsg && !meta.watch ? `<span class="cc-note ${meta.receiptMsg.bad ? 'cc-bad' : 'cc-good'}">${meta.receiptMsg.html}</span>` : ''}</div>` : ''}
+      </div>
+    </section>`;
+  };
+
+  // Watch your video: the clip beside the receipt it ended on, and the button that saves that receipt as a picture.
+  CC.viewBig = (s, meta, o) => {
+    const lr = s.lastRun, L = meta.lastRec;
+    if (!meta.watch || !L || !lr) return '';
+    const player = o && o.mode === 'video' ? `<img class="cc-playback" alt="" src="${esc(L.poster || '')}">` : `<video class="cc-playback" controls autoplay playsinline src="${esc(L.url)}"></video>`;
+    return `<div class="cc-modal"><div class="cc-modal-in cc-watchbox">
+      <div class="cc-watch-row">
+        <div class="cc-watch-vid">${player}<p class="cc-note">${esc(L.name)} · saved in your Downloads folder.</p></div>
+        <div class="cc-watch-rcpt"><div class="cc-watch-k">This video's receipt</div>${CC.viewPaper(s, meta, { rows: lr.rows, money: lr.money, at: lr.at, head: 'Test run ' + lr.run })}</div>
+      </div>
+      ${CC.runMissing(lr).length ? `<p class="cc-note cc-bad">${CC.runSay(lr)}</p>` : ''}
+      <p class="cc-note cc-watch-check">Check every line against your video: the right name and price for each snack you held up, your cheat calling staff, and nothing for the empty counter.</p>
+      <div class="cc-row"><button class="cc-btn cc-big${hv(o, 'saveRunReceipt')}" data-act="saveRunReceipt" data-key="saveRunReceipt">Save this video's receipt</button>
+      <button class="cc-btn cc-ghost${hv(o, 'closeWatch')}" data-act="closeWatch" data-key="closeWatch">Close</button></div>
+      <p class="cc-note">Saves <b>${esc(CC.fileName(s, 'receipt', lr.run))}.png</b>, the receipt picture that goes with <b>${esc(L.name)}</b>.</p>
+      ${meta.receiptMsg ? `<p class="cc-note ${meta.receiptMsg.bad ? 'cc-bad' : 'cc-good'}">${meta.receiptMsg.html}</p>` : ''}
+    </div></div>`;
+  };
+
+  CC.view = (s, meta = {}, o = {}) => `<div class="cc-app${o.mode === 'video' ? ' cc-video' : ''}">
+    ${CC.viewTop(s, meta, o)}
+    <main class="cc-main">
+      <div data-region="cam">${CC.viewCam(s, meta, o)}</div>
+      <div data-region="classes">${CC.viewClasses(s, meta, o)}</div>
+      <div data-region="receipt">${CC.viewReceipt(s, meta, o)}</div>
+    </main>
+    <footer class="cc-foot">Your photos and receipt stay in this browser. Nothing is uploaded. Switching computers, or on a computer that erases everything when you sign out? <button class="cc-link${hv(o, 'saveWork')}" data-act="saveWork" data-key="saveWork">Save my work</button> to a file at the end, and <button class="cc-link${hv(o, 'loadWork')}" data-act="loadWork" data-key="loadWork">Load my work</button> next time.${meta.workMsg ? ` <b class="${meta.workMsg.bad ? 'cc-bad' : 'cc-good'}">${meta.workMsg.text}</b>` : ''}</footer>
+    <div data-region="big">${CC.viewBig(s, meta, o)}</div>
+    ${meta.stale ? CC.viewStale(s, meta, o) : ''}
+  </div>`;
+  // Another tab saved newer work: this tab stops its camera and its saves, and asks what to do.
+  CC.viewStale = (s, meta, o) => `<div class="cc-modal"><div class="cc-modal-in cc-stalebox">
+      <p class="cc-stale-h">You kept working in another Checkout Cam tab.</p>
+      <p class="cc-note">This tab is out of date, so it turned off its camera and stopped saving. That way it can't erase your newer work.</p>
+      <div class="cc-row"><button class="cc-btn cc-big${hv(o, 'loadLatest')}" data-act="loadLatest" data-key="loadLatest">Load my latest work here</button>
+      <button class="cc-btn cc-ghost${hv(o, 'saveWork')}" data-act="saveWork" data-key="saveWork">Save this tab's work as a file</button></div>
+      <p class="cc-note">Then keep using one Checkout Cam tab, and close the others.</p>${meta.workMsg ? ` <p class="cc-note ${meta.workMsg.bad ? 'cc-bad' : 'cc-good'}">${esc(meta.workMsg.text)}</p>` : ''}
+    </div></div>`;
+
+  /* ---------- the live page ---------- */
+  CC.mount = (root) => {
+    let s;
+    const fill = (x) => Object.assign({ runs: 0, lastRun: null }, x);
+    try { s = JSON.parse(localStorage.getItem(STORE)) || CC.init(); if (!s.v || !Array.isArray(s.classes)) s = CC.init(); s = fill(s); } catch (e) { s = CC.init(); }
+    const meta = { cam: 'off', model: 'loading', live: null, now: Date.now(), ext: 'webm' };
+    let model = null, video = null, stream = null, index = [], mem = {}, audio = null, recDest = null;
+    let saveTimer = null, storageFull = false;
+    const T = (ms) => new Promise((r) => setTimeout(r, ms));
+
+    video = document.createElement('video'); video.className = 'cc-frame cc-live-video'; video.muted = true; video.playsInline = true; video.setAttribute('playsinline', '');
+    const grab = document.createElement('canvas'); grab.width = 224; grab.height = 224;
+    const gctx = grab.getContext('2d', { willReadFrequently: true });
+    const th = document.createElement('canvas'); th.width = 96; th.height = 96;
+    const tctx = th.getContext('2d');
+
+    // Two tabs: every save stamps REV; a tab whose last stamp isn't the newest one is out of date and stops saving (Astra V2, finding 1).
+    const REV = STORE + ':rev', TAB = Math.random().toString(36).slice(2, 10);
+    const readRev = () => { try { return localStorage.getItem(REV) || ''; } catch (e) { return ''; } };
+    let myRev = readRev();
+    const save = () => { if (meta.stale) return; clearTimeout(saveTimer); saveTimer = setTimeout(() => {
+      if (meta.stale) return;
+      if (readRev() !== myRev) { goStale(); return; }
+      try { const r = TAB + ':' + Date.now(); localStorage.setItem(STORE, JSON.stringify(s)); localStorage.setItem(REV, r); myRev = r; storageFull = false; } catch (e) { storageFull = true; meta.recMsg = { bad: true, html: 'This browser is out of room for photos. Delete some photos, then try again.' }; render(); } }, 150); };
+    const goStale = () => {
+      if (meta.stale) return;
+      meta.stale = true; clearTimeout(saveTimer); meta.workMsg = null;
+      if (capturing) { capturing = null; meta.capturing = null; }
+      if (!rec && stream) { stream.getTracks().forEach((t) => t.stop()); stream = null; video.srcObject = null; meta.cam = 'off'; }
+      meta.live = null; meta.watch = false; render();
+    };
+    const loadLatest = () => {
+      try { const x = JSON.parse(localStorage.getItem(STORE)); if (x && x.v && Array.isArray(x.classes)) s = fill(x); } catch (e) {}
+      myRev = readRev(); meta.stale = false; meta.workMsg = null; meta.recMsg = null; meta.receiptMsg = null; meta.showProbs = false;
+      rebuildIndex(); mem = {}; meta.live = null; render();
+    };
+    G.addEventListener('storage', (e) => { if (e.key === STORE || e.key === REV || e.key === null) { if (readRev() !== myRev || e.key === null) goStale(); } });
+    const region = (k) => root.querySelector(`[data-region="${k}"]`);
+    const keepFocus = (fn) => {
+      const ae = document.activeElement; const key = ae && ae.dataset ? ae.dataset.key : null; const pos = ae && typeof ae.selectionStart === 'number' ? ae.selectionStart : null;
+      fn();
+      if (key) { const el = root.querySelector(`[data-key="${key}"]`); if (el) { el.focus(); if (pos != null && el.setSelectionRange) try { el.setSelectionRange(pos, pos); } catch (e) {} } }
+    };
+    const placeVideo = () => { const slot = root.querySelector('[data-slot="video"]'); if (slot && video.parentNode !== slot) { slot.appendChild(video); if (stream) video.play().catch(() => {}); } };
+    const render = () => { meta.now = Date.now(); keepFocus(() => { root.innerHTML = CC.view(s, meta, {}); }); placeVideo(); };
+    const renderPart = (k) => {
+      meta.now = Date.now();
+      const el = region(k); if (!el) return render();
+      keepFocus(() => {
+        if (k === 'cam') el.innerHTML = CC.viewCam(s, meta, {});
+        else if (k === 'classes') el.innerHTML = CC.viewClasses(s, meta, {});
+        else if (k === 'receipt') el.innerHTML = CC.viewReceipt(s, meta, {});
+        else if (k === 'big') el.innerHTML = CC.viewBig(s, meta, {});
+      });
+      if (k === 'cam') placeVideo();
+    };
+    const dispatch = (a, parts) => { s = CC.reduce(s, a); save(); if (parts) parts.forEach(renderPart); else render(); };
+
+    /* sounds: made in the page, sent to the speakers and to the recording (never the microphone) */
+    const ensureAudio = () => {
+      if (audio) { if (audio.state === 'suspended') audio.resume(); return audio; }
+      const AC = G.AudioContext || G.webkitAudioContext; if (!AC) return null;
+      audio = new AC();
+      try { recDest = audio.createMediaStreamDestination(); } catch (e) { recDest = null; }
+      return audio;
+    };
+    const tone = (freq, t0, dur, type, vol) => {
+      const a = ensureAudio(); if (!a) return;
+      const o = a.createOscillator(), g = a.createGain();
+      o.type = type || 'square'; o.frequency.value = freq;
+      g.gain.setValueAtTime(0, a.currentTime + t0); g.gain.linearRampToValueAtTime(vol || 0.12, a.currentTime + t0 + 0.005);
+      g.gain.setValueAtTime(vol || 0.12, a.currentTime + t0 + dur - 0.02); g.gain.linearRampToValueAtTime(0, a.currentTime + t0 + dur);
+      o.connect(g); g.connect(a.destination); if (recDest) g.connect(recDest);
+      o.start(a.currentTime + t0); o.stop(a.currentTime + t0 + dur + 0.02);
+    };
+    const beep = () => { tone(1760, 0, 0.11, 'square', 0.09); };
+    const alarm = () => { for (let i = 0; i < 4; i++) { tone(880, i * 0.32, 0.15, 'sawtooth', 0.07); tone(620, i * 0.32 + 0.16, 0.15, 'sawtooth', 0.07); } };
+
+    /* picture model */
+    const loadModel = async () => {
+      try {
+        const tf = G.tf; await tf.ready();
+        const base = await tf.loadLayersModel('vendor/mnv2/model.json');
+        model = base;
+        tf.tidy(() => { model.predict(tf.zeros([1, 224, 224, 3])); });
+        meta.model = 'ready'; meta.backend = tf.getBackend() === 'webgl' ? 'fast mode' : 'slow mode';
+        rebuildIndex();
+      } catch (e) { console.error(e); meta.model = 'error'; }
+      render();
+    };
+    const crop = () => {
+      const w = video.videoWidth, h = video.videoHeight; if (!w || !h) return false;
+      const side = Math.min(w, h), sx = (w - side) / 2, sy = (h - side) / 2;
+      gctx.drawImage(video, sx, sy, side, side, 0, 0, 224, 224);
+      return { sx, sy, side };
+    };
+    const featureOf = () => {
+      const tf = G.tf;
+      return tf.tidy(() => {
+        const x = tf.browser.fromPixels(grab).toFloat().div(127.5).sub(1).expandDims(0);
+        const y = model.predict(x).mean([1, 2]).dataSync();
+        const f = new Float32Array(y.length); let n = 0; for (let i = 0; i < y.length; i++) { f[i] = y[i]; n += y[i] * y[i]; }
+        n = Math.sqrt(n) || 1; for (let i = 0; i < f.length; i++) f[i] /= n; return f;
+      });
+    };
+    const thumb = (c) => { tctx.save(); tctx.translate(96, 0); tctx.scale(-1, 1); tctx.drawImage(video, c.sx, c.sy, c.side, c.side, 0, 0, 96, 96); tctx.restore(); return th.toDataURL('image/jpeg', 0.6); };
+    const rebuildIndex = () => {
+      index = [];
+      if (!s.taught) return;
+      // use the photos as they were when the camera was last taught
+      const ids = new Set(s.taught.sig.split('|').flatMap((x) => (x.split(':')[1] || '').split(',')));
+      s.classes.forEach((c) => c.photos.forEach((p) => { if (ids.has(p.id)) index.push({ cls: c.id, pid: p.id, f: CC.unpack(p.f) }); }));
+    };
+
+    /* camera */
+    const startCamera = async (deviceId) => {
+      ensureAudio();
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { meta.cam = 'none'; return render(); }
+      meta.cam = 'asking'; renderPart('cam');
+      try {
+        if (stream) stream.getTracks().forEach((t) => t.stop());
+        stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: deviceId ? { deviceId: { exact: deviceId }, width: { ideal: 640 }, height: { ideal: 480 } } : { width: { ideal: 640 }, height: { ideal: 480 } } });
+        video.srcObject = stream; await video.play().catch(() => {});
+        meta.cam = 'on';
+        const tr = stream.getVideoTracks()[0]; meta.device = tr && tr.getSettings ? tr.getSettings().deviceId : null;
+      } catch (e) { meta.cam = e && (e.name === 'NotFoundError' || e.name === 'OverconstrainedError') ? 'none' : 'blocked'; }
+      render();
+      // the camera list (for laptops with two cameras) comes after the page is ready, so a slow device list never holds it up
+      if (meta.cam === 'on') navigator.mediaDevices.enumerateDevices().then((list) => { const cams = list.filter((d) => d.kind === 'videoinput').map((d, i) => ({ id: d.deviceId, label: d.label || 'Camera ' + (i + 1) })); if (cams.length > 1) { meta.cams = cams; renderPart('cam'); } }).catch(() => {});
+    };
+
+    /* the loop: about 8 guesses a second */
+    let busy = false, lastGuess = 0;
+    const loop = (now) => {
+      requestAnimationFrame(loop);
+      if (rec && rec.draw) rec.draw();
+      if (busy || !model || meta.cam !== 'on' || now - lastGuess < 120) return;
+      lastGuess = now; busy = true;
+      try {
+        const c = crop(); if (!c) return;
+        if (capturing && now - lastShot >= 150) {
+          const cls = CC.cls(s, capturing);
+          if (cls && cls.photos.length < MAX_PHOTOS) {
+            lastShot = now;
+            const f = featureOf();
+            s = CC.reduce(s, { type: 'addPhoto', id: capturing, photo: { id: 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), th: thumb(c), f: CC.pack(f) } });
+            save(); patchCard(capturing);
+          } else { stopHold(); }
+          return;
+        }
+        if (meta.stale && !rec) return;
+        if (!s.taught || index.length === 0) { if (meta.live) { meta.live = null; patchLive(); } return; }
+        const g = CC.vote(index, featureOf(), K);
+        const d = CC.decide(mem, g, s.cutoff, performance.now(), (id) => id === 'empty');
+        mem = d.mem;
+        if (d.act === 'ring' && (CC.cls(s, d.cls) || {}).staff) d.act = 'staff';
+        if (d.act === 'ring' || d.act === 'staff') meta.lastAct = d.act;
+        meta.ready = mem.last == null;
+        if (meta.ready && meta.alarm) clearAlarm();
+        meta.live = g; patchLive();
+        if (d.act === 'ring') { if (meta.alarm) clearAlarm(); s = CC.reduce(s, { type: 'ring', cls: d.cls, sure: d.sure, at: Date.now() }); save(); beep(); flash('beep', 350); renderPart('receipt'); }
+        if (d.act === 'staff') { s = CC.reduce(s, { type: 'staff', cls: d.cls, sure: d.sure, at: Date.now() }); save(); alarm(); flash('alarm', 2600); renderPart('receipt'); }
+      } finally { busy = false; }
+    };
+    // the staff check's red frame goes away as soon as the counter is clear (Ready) or the next item rings, so it never sits over the next sale
+    const clearAlarm = () => { clearTimeout(flash.alarm); meta.alarm = false; renderPart('cam'); renderPart('receipt'); };
+    const flash = (k, ms) => { meta[k] = true; renderPart('cam'); if (k === 'alarm') renderPart('receipt'); clearTimeout(flash[k]); flash[k] = setTimeout(() => { meta[k] = false; renderPart('cam'); if (k === 'alarm') renderPart('receipt'); }, ms); };
+    const patchLive = () => { const el = region('live'); if (el) el.innerHTML = CC.viewLive(s, meta); };
+    const patchCard = (id) => {
+      const c = CC.cls(s, id); if (!c) return;
+      const cnt = root.querySelector(`[data-count="${id}"]`), tb = root.querySelector(`[data-thumbs="${id}"]`);
+      if (cnt) { const n = c.photos.length; cnt.innerHTML = `<b>${n}</b> example photo${n === 1 ? '' : 's'} ${n > 0 && n < MIN_PHOTOS ? `<span class="cc-warn">Needs at least ${MIN_PHOTOS}</span>` : ''}`; }
+      if (tb) tb.innerHTML = CC.viewPhotos(c);
+    };
+
+    /* hold to add photos */
+    let capturing = null, lastShot = 0;
+    const startHold = (id) => { if (meta.cam !== 'on' || !model) return; ensureAudio(); capturing = id; meta.capturing = id; mem = {}; meta.live = null; renderPart('cam'); const b = root.querySelector(`[data-hold="${id}"]`); if (b) b.classList.add('cc-holding'); };
+    const stopHold = () => { if (!capturing) return; capturing = null; meta.capturing = null; mem = {}; renderPart('cam'); renderPart('classes'); };
+    root.addEventListener('pointerdown', (e) => { const b = e.target.closest('[data-hold]'); if (b && !b.disabled) { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch (x) {} startHold(b.dataset.hold); } });
+    const end = () => stopHold();
+    root.addEventListener('pointerup', end); root.addEventListener('pointercancel', end); G.addEventListener('blur', end);
+    root.addEventListener('keydown', (e) => { const b = e.target.closest && e.target.closest('[data-hold]'); if (b && (e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); startHold(b.dataset.hold); } });
+    root.addEventListener('keyup', (e) => { const b = e.target.closest && e.target.closest('[data-hold]'); if (b && (e.key === ' ' || e.key === 'Enter')) stopHold(); });
+
+    /* recording: only the camera view and the receipt, drawn into a canvas; sounds from the page, no microphone */
+    let rec = null;
+    const pickType = () => {
+      const MR = G.MediaRecorder; if (!MR) return null;
+      const list = [['video/webm;codecs=vp9,opus', 'webm'], ['video/webm;codecs=vp8,opus', 'webm'], ['video/webm', 'webm'], ['video/mp4;codecs=avc1,mp4a', 'mp4'], ['video/mp4', 'mp4']];
+      for (const [t, ext] of list) if (MR.isTypeSupported && MR.isTypeSupported(t)) return { t, ext };
+      return null;
+    };
+    { const p = pickType(); if (p) meta.ext = p.ext; }
+    // Receipt lines on a canvas (the clip and the receipt picture): the amount keeps its space, a long name wraps
+    // onto a second line, and a staff check says on its own line what called staff.
+    const wrapText = (x, text, maxW, maxLines) => {
+      const lines = []; let cur = '';
+      for (const tok of String(text).split(' ')) {
+        const tryL = cur ? cur + ' ' + tok : tok;
+        if (x.measureText(tryL).width <= maxW) { cur = tryL; continue; }
+        if (cur) lines.push(cur);
+        cur = '';
+        for (const ch of Array.from(tok)) { if (cur && x.measureText(cur + ch).width > maxW) { lines.push(cur); cur = ch; } else cur += ch; }
+      }
+      if (cur) lines.push(cur);
+      if (lines.length <= maxLines) return lines;
+      const keep = lines.slice(0, maxLines); let last = keep[maxLines - 1];
+      while (last.length && x.measureText(last + '…').width > maxW) last = Array.from(last).slice(0, -1).join('');
+      keep[maxLines - 1] = last + '…'; return keep;
+    };
+    // F: { left, right, item, staff, sub, lineH, subH, pad }
+    const layRows = (x, rows, money, F) => rows.map((r) => {
+      const isItem = r.kind === 'item';
+      const amt = isItem ? CC.money({ money }, r.price) : 'not charged';
+      x.font = isItem ? F.item : F.staff;
+      const maxW = F.right - F.left - x.measureText(amt).width - 18;
+      const lines = wrapText(x, isItem ? r.name : 'STAFF CHECK: ' + r.name + (r.why === 'class' ? '' : '?'), maxW, 2);
+      const sub = isItem ? null : CC.staffWhy(r);
+      return { r, isItem, amt, lines, sub, h: lines.length * F.lineH + (sub ? F.subH : 0) + F.pad };
+    });
+    const drawRows = (x, laid, y, F) => {
+      x.textBaseline = 'middle';
+      laid.forEach((L) => {
+        if (!L.isItem) { x.fillStyle = '#ffe2df'; x.fillRect(F.left - 8, y, F.right - F.left + 16, L.h - 4); }
+        x.fillStyle = L.isItem ? (L.r.price == null ? '#b3261e' : '#222') : '#b3261e';
+        x.font = L.isItem ? F.item : F.staff;
+        L.lines.forEach((ln, i) => { x.textAlign = 'left'; x.fillText(ln, F.left, y + F.pad / 2 + F.lineH * (i + 0.5)); });
+        x.textAlign = 'right'; x.fillText(L.amt, F.right, y + F.pad / 2 + F.lineH * 0.5); x.textAlign = 'left';
+        if (L.sub) { x.font = F.sub; x.fillText(L.sub, F.left, y + F.pad / 2 + F.lineH * L.lines.length + F.subH * 0.45); }
+        y += L.h;
+      });
+      return y;
+    };
+    const MONO = 'ui-monospace, Menlo, Consolas, "Courier New", monospace';
+
+    const drawRec = (cv, x) => {
+      const W = 1280, H = 720;
+      x.textAlign = 'left'; x.textBaseline = 'middle';
+      x.fillStyle = '#14251f'; x.fillRect(0, 0, W, H);
+      x.fillStyle = '#ffd23f'; x.font = '800 34px system-ui, sans-serif'; x.fillText('POCKET MART', 40, 44);
+      // no student name in the clip: it is shared with a link. The run number matches the receipt picture.
+      x.fillStyle = '#e9efe9'; x.font = '500 22px system-ui, sans-serif'; x.fillText('Checkout Cam · Test run ' + (s.runs || 1), 300, 46);
+      const left = rec && !rec.count ? rec.left : 30; x.fillStyle = '#ff4d4d'; x.beginPath(); x.arc(1110, 44, 9, 0, 7); x.fill(); x.fillStyle = '#fff'; x.fillText('REC 0:' + String(left).padStart(2, '0'), 1128, 46);
+      // camera (mirrored, square, like the page)
+      const c = { w: video.videoWidth, h: video.videoHeight };
+      if (c.w && c.h) { const side = Math.min(c.w, c.h); x.save(); x.translate(40 + 600, 90); x.scale(-1, 1); x.drawImage(video, (c.w - side) / 2, (c.h - side) / 2, side, side, 0, 0, 600, 600); x.restore(); }
+      if (meta.alarm) { x.strokeStyle = '#ff3b30'; x.lineWidth = 12; x.strokeRect(46, 96, 588, 588); x.fillStyle = '#ff3b30'; x.fillRect(190, 110, 300, 56); x.fillStyle = '#fff'; x.font = '800 30px system-ui, sans-serif'; x.textAlign = 'center'; x.fillText('STAFF CHECK', 340, 139); x.textAlign = 'left'; }
+      if (meta.beep) { x.strokeStyle = '#3ddc84'; x.lineWidth = 10; x.strokeRect(45, 95, 590, 590); }
+      const L = meta.live, k = L ? CC.cls(s, L.cls) : null;
+      x.fillStyle = 'rgba(0,0,0,.72)'; x.fillRect(40, 630, 600, 60);
+      if (k) { x.save(); x.beginPath(); x.rect(40, 630, 600, 60); x.clip(); x.fillStyle = COLORS[k.color]; x.fillRect(40, 630, 12, 60); x.fillStyle = '#fff'; x.font = '700 28px system-ui, sans-serif'; x.textAlign = 'right'; x.fillText(L.sure + '% sure', 620, 661); const sw = x.measureText(L.sure + '% sure').width; x.textAlign = 'left'; x.fillText(wrapText(x, 'I see: ' + k.name, 600 - 60 - sw, 1)[0], 66, 661); x.restore(); }
+      // receipt
+      x.fillStyle = '#fffdf6'; x.fillRect(690, 90, 550, 600);
+      x.fillStyle = '#222'; x.font = '800 30px ' + MONO; x.textAlign = 'center'; x.fillText('POCKET MART', 965, 128);
+      x.font = '400 18px ' + MONO; x.fillText('Self checkout · Test run ' + (s.runs || 1), 965, 158); x.textAlign = 'left';
+      x.strokeStyle = '#bbb'; x.lineWidth = 1; x.setLineDash([6, 6]); x.beginPath(); x.moveTo(710, 180); x.lineTo(1220, 180); x.stroke(); x.setLineDash([]);
+      const F = { left: 712, right: 1218, item: '500 22px ' + MONO, staff: '700 20px ' + MONO, sub: '500 16px ' + MONO, lineH: 28, subH: 24, pad: 10 };
+      const laid = layRows(x, s.receipt, s.money, F);
+      let room = 446, from = laid.length; while (from > 0 && room - laid[from - 1].h >= 0) { room -= laid[from - 1].h; from--; }
+      drawRows(x, laid.slice(from), 190, F);
+      x.strokeStyle = '#bbb'; x.setLineDash([6, 6]); x.beginPath(); x.moveTo(710, 646); x.lineTo(1220, 646); x.stroke(); x.setLineDash([]);
+      x.fillStyle = '#222'; x.font = '800 26px ' + MONO; x.textBaseline = 'middle'; x.fillText('TOTAL', 712, 672); x.textAlign = 'right'; x.fillText(CC.money(s, CC.total(s)), 1218, 672); x.textAlign = 'left';
+    };
+    // A saved clip must hold playable video: at least 2 KB, and a browser can read its picture size.
+    const clipPlays = (blob) => new Promise((res) => {
+      if (!blob || blob.size < 2000) { CC._lastClip = { size: blob ? blob.size : 0, ok: false, why: 'small' }; return res(false); }
+      const v = document.createElement('video'); v.muted = true; v.preload = 'metadata';
+      const u = URL.createObjectURL(blob); let done = false;
+      const fin = (ok, why) => { if (done) return; done = true; clearTimeout(tm); CC._lastClip = { size: blob.size, ok, why, w: v.videoWidth, d: v.duration }; try { v.removeAttribute('src'); v.load(); } catch (e) {} URL.revokeObjectURL(u); res(ok); };
+      const tm = setTimeout(() => fin(false, 'timeout'), 10000);
+      v.onloadedmetadata = () => fin(v.videoWidth > 0 && (!isFinite(v.duration) || v.duration > 5), 'meta');
+      v.onerror = () => fin(false, 'error ' + (v.error && v.error.code));
+      v.src = u;
+    });
+    const startRecording = async () => {
+      if (rec) return;
+      const probs = CC.runProblems(s);
+      if (probs.length) { meta.showProbs = true; renderPart('receipt'); const f = !CC.fileBase(s) && root.querySelector(s.first.trim() ? '[data-key="last"]' : '[data-key="first"]'); if (f) f.focus(); return; }
+      const type = pickType(); const cv = document.createElement('canvas');
+      if (!type || !cv.captureStream) { meta.recMsg = { bad: true, html: 'This browser can\'t record. Use Chrome or Edge.' }; renderPart('receipt'); return; }
+      ensureAudio();
+      cv.width = 1280; cv.height = 720; const x = cv.getContext('2d');
+      rec = { count: 3, left: 30, draw: () => drawRec(cv, x) };
+      meta.rec = rec; meta.recMsg = null; meta.receiptMsg = null; meta.watch = false; render();
+      for (let i = 3; i > 0; i--) { rec.count = i; renderPart('cam'); renderPart('receipt'); await T(1000); }
+      // the video starts with an empty receipt, and the next thing the camera sees is charged
+      const prevRuns = s.runs || 0;
+      s = CC.reduce(s, { type: 'startRun' }); mem = {}; save(); renderPart('receipt');
+      rec.count = 0; drawRec(cv, x);
+      const vs = cv.captureStream(30);
+      // The page's sound track must carry sound from the first moment: with no beep yet, Chrome's recorder waited for audio and saved 0 bytes
+      // (Astra V2, finding 2: an empty-counter take). A quiet hum (-100 dB) keeps the track running.
+      let hum = null;
+      if (recDest && audio) { try { if (audio.state === 'suspended') await audio.resume(); const o = audio.createConstantSource(), g = audio.createGain(); g.gain.value = 0.00001; o.connect(g); g.connect(recDest); o.start(); hum = { o, g }; } catch (e) { hum = null; } }
+      const tracks = [...vs.getVideoTracks()]; if (recDest) tracks.push(...recDest.stream.getAudioTracks());
+      const ms = new MediaStream(tracks);
+      let mr; try { mr = new MediaRecorder(ms, { mimeType: type.t, videoBitsPerSecond: 2500000 }); } catch (e) { mr = new MediaRecorder(ms); }
+      const chunks = []; mr.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
+      const done = new Promise((r) => { mr.onstop = r; });
+      mr.start(1000);
+      const t0 = performance.now();
+      while (performance.now() - t0 < 30000) { rec.left = Math.max(0, 30 - Math.floor((performance.now() - t0) / 1000)); renderPart('cam'); await T(250); }
+      mr.stop();
+      // the receipt at the moment the video stops: the receipt picture is made from this, whatever rings up afterwards.
+      // It replaces the last run only once the clip is known to play (Astra V2, finding 2).
+      const snap = { run: s.runs || 1, rows: JSON.parse(JSON.stringify(s.receipt)), total: CC.total(s), at: Date.now(), money: s.money };
+      let poster = ''; try { poster = cv.toDataURL('image/jpeg', 0.7); } catch (e) {}
+      await done; vs.getTracks().forEach((t) => t.stop());
+      if (hum) { try { hum.o.stop(); hum.o.disconnect(); hum.g.disconnect(); } catch (e) {} }
+      let blob = new Blob(chunks, { type: type.t.split(';')[0] });
+      if (type.ext === 'webm') { try { const fixed = CC.fixWebmDuration(new Uint8Array(await blob.arrayBuffer()), performance.now() - t0); if (fixed) blob = new Blob([fixed], { type: 'video/webm' }); } catch (e) {} }
+      if (!(await clipPlays(blob))) {
+        s = CC.reduce(s, { type: 'undoRun', runs: prevRuns }); save();
+        rec = null; meta.rec = null;
+        meta.recMsg = { bad: true, html: 'This video didn\'t save. Record again.' + (s.lastRun ? ` Your last good video (run ${s.lastRun.run}) and its receipt are still here.` : '') };
+        render(); return;
+      }
+      s = CC.reduce(s, { type: 'endRun', snap }); save();
+      const name = CC.fileName(s, 'checkout', s.lastRun.run) + '.' + type.ext;
+      if (meta.lastRec && meta.lastRec.url) try { URL.revokeObjectURL(meta.lastRec.url); } catch (e) {}
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+      meta.lastRec = { url, name, size: blob.size, run: s.lastRun.run, poster };
+      rec = null; meta.rec = null; meta.receiptMsg = null;
+      const miss = CC.runMissing(s.lastRun);
+      meta.recMsg = miss.length ? { bad: true, html: `Saved <b>${esc(name)}</b>, but this run is not ready to turn in: ${esc(miss.join(', and '))}. Record again.` }
+        : { html: `Saved <b>${esc(name)}</b> (${(blob.size / 1e6).toFixed(1)} MB) to your Downloads folder. Click Watch your video and check every line. <a href="${url}" download="${esc(name)}">Download again</a>` };
+      render();
+    };
+
+    /* the receipt picture: the receipt at the end of the last video, firstname_lastname_receipt_runN.png */
+    const saveRunReceipt = () => {
+      const lr = s.lastRun;
+      if (!lr) { meta.receiptMsg = { bad: true, html: 'Record your run first. This saves the receipt from your video.' }; render(); return; }
+      if (!CC.fileBase(s)) { meta.receiptMsg = { bad: true, html: 'Type your first and last name at the top first. The picture is named after you.' }; render(); return; }
+      const W = 640, mono = MONO;
+      const F = { left: 34, right: W - 34, item: '500 24px ' + mono, staff: '700 21px ' + mono, sub: '500 17px ' + mono, lineH: 32, subH: 26, pad: 10 };
+      const mx = document.createElement('canvas').getContext('2d');
+      const laid = layRows(mx, lr.rows, lr.money, F);
+      const rowsH = Math.max(40, laid.reduce((t, L) => t + L.h, 0));
+      const H = 250 + rowsH + 130;
+      const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d');
+      x.fillStyle = '#fffdf6'; x.fillRect(0, 0, W, H); x.fillStyle = '#222'; x.textAlign = 'center'; x.textBaseline = 'middle';
+      x.font = '800 36px ' + mono; x.fillText('POCKET MART', W / 2, 46);
+      x.font = '400 20px ' + mono; x.fillText('Self checkout · Test run ' + lr.run, W / 2, 86);
+      x.fillText(fmtTime(lr.at), W / 2, 116);
+      x.fillText(wrapText(x, 'Engineer: ' + [s.first, s.last].filter(Boolean).join(' '), W - 60, 1)[0], W / 2, 146);
+      const dash = (yy) => { x.strokeStyle = '#bbb'; x.lineWidth = 1; x.setLineDash([6, 6]); x.beginPath(); x.moveTo(30, yy); x.lineTo(W - 30, yy); x.stroke(); x.setLineDash([]); };
+      dash(178); let y = 196; x.textAlign = 'left';
+      if (!laid.length) { x.fillStyle = '#8a8478'; x.font = '400 20px ' + mono; x.textAlign = 'center'; x.fillText('No items', W / 2, y + 20); x.textAlign = 'left'; y += 40; }
+      else y = drawRows(x, laid, y, F);
+      dash(y + 8); y += 40; x.fillStyle = '#222'; x.font = '800 28px ' + mono; x.textAlign = 'left'; x.fillText('TOTAL', 34, y); x.textAlign = 'right'; x.fillText(CC.money({ money: lr.money }, lr.total), W - 34, y);
+      const items = lr.rows.filter((r) => r.kind === 'item').length, staff = lr.rows.length - items;
+      x.textAlign = 'center'; x.font = '400 18px ' + mono; x.fillStyle = '#6b665c'; x.fillText(items + ' item' + (items === 1 ? '' : 's') + (staff ? ' · ' + staff + ' staff check' + (staff === 1 ? '' : 's') : ''), W / 2, y + 40);
+      const name = CC.fileName(s, 'receipt', lr.run) + '.png';
+      cv.toBlob((blob) => { const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); meta.receiptMsg = { html: `Saved <b>${esc(name)}</b> to your Downloads folder.` }; render(); }, 'image/png');
+    };
+
+    /* save and load the whole checkout (photos, classes, prices, cutoff, receipt) as a file */
+    const saveWork = () => {
+      const blob = new Blob([JSON.stringify({ app: 'checkout-cam', v: 1, state: s })], { type: 'application/json' });
+      const name = (CC.fileBase(s) || 'my') + '_checkout-cam-work.json';
+      const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+      meta.workMsg = { text: 'Saved ' + name + ' to your Downloads folder.' }; render();
+    };
+    const loadWork = () => {
+      const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.json,application/json';
+      inp.onchange = () => { const f = inp.files && inp.files[0]; if (!f) return; const r = new FileReader();
+        r.onload = () => { try { const d = JSON.parse(r.result); if (d.app !== 'checkout-cam' || !d.state || !Array.isArray(d.state.classes)) throw new Error('not ours');
+          s = fill(d.state); save(); rebuildIndex(); mem = {}; meta.live = null; meta.workMsg = { text: 'Loaded your work: ' + s.classes.length + ' classes.' }; render();
+        } catch (e) { meta.workMsg = { bad: true, text: 'That file isn\'t a Checkout Cam work file.' }; render(); } };
+        r.readAsText(f); };
+      inp.click();
+    };
+
+    /* events */
+    root.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-act]'); if (!b || b.disabled) return;
+      const act = b.dataset.act, id = b.dataset.id;
+      if (act !== 'reset') meta.resetArmed = false;
+      if (act !== 'clearPhotos') meta.clearArmed = null;
+      if (act !== 'removeClass') meta.removeArmed = null;
+      switch (act) {
+        case 'camera': startCamera(); break;
+        case 'reset': if (meta.resetArmed) { meta.resetArmed = false; index = []; mem = {}; meta.live = null; dispatch({ type: 'reset' }); } else { meta.resetArmed = true; render(); } break;
+        case 'addClass': dispatch({ type: 'addClass' }, ['classes', 'receipt']); break;
+        case 'removeClass': if (meta.removeArmed === id) { meta.removeArmed = null; dispatch({ type: 'removeClass', id }, ['classes', 'receipt']); } else { meta.removeArmed = id; renderPart('classes'); } break;
+        case 'clearPhotos': if (meta.clearArmed === id) { meta.clearArmed = null; dispatch({ type: 'clearPhotos', id }, ['classes', 'receipt']); } else { meta.clearArmed = id; renderPart('classes'); } break;
+        case 'teach': {
+          meta.teaching = true; renderPart('classes');
+          setTimeout(() => {
+            const t0 = performance.now();
+            s = CC.reduce(s, { type: 'teach', at: Date.now(), ms: 0 });
+            rebuildIndex();
+            const ms = Math.max(1, Math.round(performance.now() - t0));
+            s.taught.ms = ms; mem = {}; meta.teaching = false; save(); render();
+          }, 30);
+          break;
+        }
+        case 'clearReceipt': mem = {}; dispatch({ type: 'clearReceipt' }, ['receipt']); break;
+        case 'saveRunReceipt': saveRunReceipt(); break;
+        case 'saveWork': saveWork(); break;
+        case 'loadWork': loadWork(); break;
+        case 'loadLatest': loadLatest(); break;
+        case 'watch': meta.watch = true; renderPart('big'); break;
+        case 'closeWatch': meta.watch = false; renderPart('big'); renderPart('receipt'); break;
+        case 'record': startRecording(); break;
+        case 'whenSeen': dispatch({ type: 'whenSeen', id, value: b.dataset.v }, ['classes', 'receipt']); break;
+        default: break;
+      }
+    });
+    root.addEventListener('input', (e) => {
+      const k = e.target.dataset && e.target.dataset.k; if (!k) return;
+      if (k === 'first' || k === 'last') { s = CC.reduce(s, { type: k, value: e.target.value }); save(); }
+      if (k === 'rename' || k === 'price') { s = CC.reduce(s, { type: k, id: e.target.dataset.id, value: e.target.value }); save(); }
+      if (k === 'price') { const c = CC.cls(s, e.target.dataset.id), el = root.querySelector(`[data-pricesay="${e.target.dataset.id}"]`); if (c && el) el.innerHTML = CC.viewPriceSay(s, c); }
+      if (k === 'cutoff') { s = CC.reduce(s, { type: 'cutoff', value: e.target.value }); save(); const lab = root.querySelector('label[for="cc-cut"] b'); if (lab) lab.textContent = s.cutoff ? s.cutoff + '%' : 'Off'; const say = region('cutsay'); if (say) say.textContent = CC.cutSay(s); patchLive(); }
+    });
+    root.addEventListener('change', (e) => {
+      const k = e.target.dataset && e.target.dataset.k; if (!k) return;
+      if (k === 'device') startCamera(e.target.value);
+      if (k === 'first' || k === 'last') renderPart('receipt');
+      if (k === 'rename' || k === 'price') { renderPart('receipt'); }
+      if (k === 'cutoff') renderPart('receipt');
+    });
+    root.addEventListener('focusin', (e) => { const t = e.target; if (t && t.dataset && (t.dataset.k === 'rename' && /^Snack \d+$/.test(t.value) || t.dataset.k === 'price')) setTimeout(() => { try { t.select(); } catch (x) {} }, 0); });
+    document.addEventListener('visibilitychange', () => { if (document.hidden) stopHold(); else if (!meta.stale && readRev() !== myRev) goStale(); });
+
+    render();
+    if (G.tf) loadModel(); else { meta.model = 'error'; render(); }
+    requestAnimationFrame(loop);
+    CC._live = { get state() { return s; }, meta, get index() { return index; } };
+  };
+
+  G.CC = CC;
+  if (typeof module !== 'undefined') module.exports = CC;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>CC.mount(document.getElementById('app'));</script>
+</body>
+</html>
